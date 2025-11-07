@@ -1,0 +1,33 @@
+# fly.toml 설정 파일
+# fly launch 후 자동 생성되는 파일입니다
+# 필요에 따라 수정하세요
+
+app = "zuku-proxy"
+primary_region = "nrt" # 도쿄 리전 (한국과 가까움)
+
+[build]
+  # 빌드 설정
+
+[env]
+  PORT = "8080"
+  NODE_ENV = "production"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop" # 요청이 없을 때 자동 정지
+  auto_start_machines = true # 요청이 들어오면 자동 시작
+  min_machines_running = 0 # 최소 실행 인스턴스 (비용 절감)
+  processes = ["app"]
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/"
+
+[[vm]]
+  memory = "256mb" # 메모리 설정 (필요시 조정)
+  cpu_kind = "shared"
+  cpus = 1
